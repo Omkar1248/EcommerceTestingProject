@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Failed suite [EcommerceTestSuite]" guice-stage="DEVELOPMENT">
+  <test thread-count="5" name="RegressionTests(failed)">
+    <classes>
+      <class name="tests.TC05_RemoveProductFromCart">
+        <methods>
+          <include name="verifyRemoveProductFromCart"/>
+          <include name="setUp"/>
+          <include name="tearDown"/>
+        </methods>
+      </class> <!-- tests.TC05_RemoveProductFromCart -->
+      <class name="tests.TC04_AddProductToCart">
+        <methods>
+          <include name="setUp"/>
+          <include name="tearDown"/>
+          <include name="verifyAddProductToCart"/>
+        </methods>
+      </class> <!-- tests.TC04_AddProductToCart -->
+    </classes>
+  </test> <!-- RegressionTests(failed) -->
+</suite> <!-- Failed suite [EcommerceTestSuite] -->

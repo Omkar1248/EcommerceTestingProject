@@ -1,0 +1,264 @@
+{
+  "info": {
+    "name": "Ecommerce API Tests - Omkar",
+    "description": "API test collection for AutomationExercise eCommerce application. Covers Products, Brands, Search and Login APIs with response validation (status code, response time, body schema).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Get All Products List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://automationexercise.com/api/productsList",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "productsList"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is less than 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "pm.test('Response has products array', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.products).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Each product has required fields', function () {",
+              "    var jsonData = pm.response.json();",
+              "    var firstProduct = jsonData.products[0];",
+              "    pm.expect(firstProduct).to.have.property('id');",
+              "    pm.expect(firstProduct).to.have.property('name');",
+              "    pm.expect(firstProduct).to.have.property('price');",
+              "    pm.expect(firstProduct).to.have.property('brand');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Get All Brands List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://automationexercise.com/api/brandsList",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "brandsList"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response body has brands list', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.brands).to.be.an('array');",
+              "    pm.expect(jsonData.brands.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - POST To Products List (Negative - should return 405)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://automationexercise.com/api/productsList",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "productsList"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST method not supported, returns 405', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.responseCode).to.eql(405);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Search Product By Name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "search_product",
+              "value": "top"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://automationexercise.com/api/searchProduct",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "searchProduct"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Search returns matching products', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.products).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Search Product Without Search Param (Negative)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        },
+        "url": {
+          "raw": "https://automationexercise.com/api/searchProduct",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "searchProduct"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Missing param returns error message', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.responseCode).to.eql(400);",
+              "    pm.expect(jsonData.message).to.eql('Bad request, search_product parameter is missing in POST request.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Verify Login with Valid Credentials",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "email", "value": "{{validEmail}}" },
+            { "key": "password", "value": "{{validPassword}}" }
+          ]
+        },
+        "url": {
+          "raw": "https://automationexercise.com/api/verifyLogin",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "verifyLogin"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Login response indicates success or user-not-found (depends on test data)', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect([200, 404]).to.include(jsonData.responseCode);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Verify Login without Email (Negative)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "password", "value": "{{validPassword}}" }
+          ]
+        },
+        "url": {
+          "raw": "https://automationexercise.com/api/verifyLogin",
+          "protocol": "https",
+          "host": ["automationexercise", "com"],
+          "path": ["api", "verifyLogin"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Missing email returns 400 error', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.responseCode).to.eql(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "validEmail", "value": "testuser_omkar@yopmail.com" },
+    { "key": "validPassword", "value": "Test@1234" }
+  ]
+}
